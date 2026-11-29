@@ -20,7 +20,8 @@
 	T.initAll('.tlders-whois', 'whois', function (r) {
 		var name = r.unicode && r.unicode !== r.domain ? r.unicode + ' (' + r.domain + ')' : r.domain;
 		if (!r.registered) {
-			return '<p class="tlders-summary">' + esc(name) + ' ' + T.badge('Not registered — may be available', 'ok') + '</p>';
+			var reg0 = r.register_url ? ' <a class="tlders-btn" href="' + esc(r.register_url) + '" target="_blank" rel="sponsored nofollow noopener">' + esc(r.register_text || 'Register') + '</a>' : '';
+			return '<p class="tlders-summary">' + esc(name) + ' ' + T.badge('Not registered — may be available', 'ok') + reg0 + '</p>';
 		}
 		var reg = r.registrar || {};
 		var html = '<p class="tlders-summary">' + esc(name) + ' ' + T.badge('Registered', 'neutral') + '</p>';

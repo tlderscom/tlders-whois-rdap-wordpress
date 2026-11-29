@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\Whois;
 
+use TLDers\Core\Features;
 use TLDers\Core\Domain;
 use TLDers\Core\Module as Base;
 use WP_REST_Request;
@@ -18,7 +19,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -27,6 +28,23 @@ final class Module extends Base {
 
 	public function shortcodes(): array {
 		return array( 'tlders_whois' );
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'RDAP lookup with the IANA bootstrap, WHOIS port-43 fallback', 'tlders-whois-rdap' ),
+			__( 'Registrar, dates, status, name servers, DNSSEC and abuse contact', 'tlders-whois-rdap' ),
+			__( 'Caching and per-visitor rate limits', 'tlders-whois-rdap' ),
+			__( 'Shortcode and block', 'tlders-whois-rdap' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'whois.bulk' => array( 'label' => __( 'Bulk lookup with CSV export', 'tlders-whois-rdap' ), 'description' => __( 'Look up to 100 domains at once in the admin and download the results as a spreadsheet.', 'tlders-whois-rdap' ) ),
+			'whois.watch' => array( 'label' => __( 'Domain watch and history', 'tlders-whois-rdap' ), 'description' => __( 'Watch domains daily and get an email when their status, registrar, name servers or expiry change, with a history of every change.', 'tlders-whois-rdap' ) ),
+			'whois.register' => array( 'label' => __( 'Register button', 'tlders-whois-rdap' ), 'description' => __( 'Show a Register button with your affiliate link when a domain is not registered.', 'tlders-whois-rdap' ) ),
+		);
 	}
 
 	public function settings_fields(): array {
@@ -48,6 +66,20 @@ final class Module extends Base {
 			array( $this, 'rest_lookup' ),
 			array( 'domain' => array( 'required' => true, 'type' => 'string' ) )
 		);
+	}
+
+	/**
+	 * Look up one domain with this plugin's settings. $cache_ttl overrides the cache (0 = fresh).
+	 *
+	 * @return array|\WP_Error
+	 */
+	public function lookup_domain( string $domain, ?int $cache_ttl = null ) {
+		$domain = Domain::normalize( $domain, true );
+		if ( is_wp_error( $domain ) ) {
+			return $domain;
+		}
+		$lookup = new Lookup( $cache_ttl ?? (int) $this->setting( 'cache_hours' ) * HOUR_IN_SECONDS, (bool) $this->setting( 'whois_fallback' ) );
+		return $lookup->lookup( $domain );
 	}
 
 	public function rest_lookup( WP_REST_Request $request ) {
@@ -75,5 +107,15 @@ final class Module extends Base {
 			esc_attr( $atts['placeholder'] )
 		);
 		return $this->tool_markup( 'tlders-whois', $field, $atts['button'] );
+	}
+
+	protected function render_settings_extra(): void {
+		/** TLDers Pro adds its tools for this plugin here. */
+		do_action( 'tlders_whois_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
 	}
 }
