@@ -192,7 +192,8 @@ final class Lookup {
 
 	/** @return string|WP_Error */
 	private function query( string $server, string $q ) {
-		$fp = @fsockopen( $server, 43, $errno, $errstr, 8 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		// WHOIS is a plain TCP protocol on port 43: neither the HTTP API nor WP_Filesystem can speak it.
+		$fp = @fsockopen( $server, 43, $errno, $errstr, 8 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions.file_system_operations_fsockopen
 		if ( ! $fp ) {
 			return new WP_Error( 'tlders_whois_connect', __( 'Could not reach the WHOIS server.', 'tlders-whois-rdap' ), array( 'status' => 502 ) );
 		}

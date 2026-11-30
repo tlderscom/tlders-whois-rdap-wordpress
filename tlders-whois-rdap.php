@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers WHOIS & RDAP Lookup
  * Plugin URI:        https://tlders.com/
  * Description:       Domain registration lookup via RDAP (IANA bootstrap) with WHOIS port-43 fallback. Shortcode: [tlders_whois]
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core
