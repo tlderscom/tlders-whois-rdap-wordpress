@@ -19,7 +19,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.1';
+		return '0.2.2';
 	}
 
 	public function description(): string {
@@ -106,7 +106,7 @@ final class Module extends Base {
 			esc_html__( 'Domain name', 'tlders-whois-rdap' ),
 			esc_attr( $atts['placeholder'] )
 		);
-		return $this->tool_markup( 'tlders-whois', $field, $atts['button'] );
+		return self::kses( $this->tool_markup( 'tlders-whois', $field, $atts['button'] ) );
 	}
 
 	protected function render_settings_extra(): void {
@@ -114,7 +114,7 @@ final class Module extends Base {
 		do_action( 'tlders_whois_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}

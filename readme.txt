@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,9 +32,13 @@ Deleting the plugin keeps its settings unless you tick **Delete a TLDers plugin'
 
 = External services =
 
-The domain names visitors look up are sent to the IANA RDAP bootstrap service (https://data.iana.org/rdap/dns.json, IANA privacy policy: https://www.iana.org/privacy-policy) to find the registry, and then to that registry's RDAP server, or to its WHOIS server on port 43 when the fallback is on. Nothing else about the visitor is sent. Results are cached on your server for the hours you set.
+The domain names visitors look up are sent to the IANA RDAP bootstrap service (https://data.iana.org/rdap/dns.json, IANA privacy policy: https://www.icann.org/privacy/policy) to find the registry, and then to that registry's RDAP server, or to its WHOIS server on port 43 when the fallback is on. Nothing else about the visitor is sent. Results are cached on your server for the hours you set.
 
 == Changelog ==
+
+= 0.2.2 =
+* Filter and escape output (WordPress.org plugin review).
+* Requires TLDers Core 0.4.0.
 
 = 0.2.1 =
 * Tested with WordPress 7.1. Code fixes found by Plugin Check.
